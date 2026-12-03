@@ -43,8 +43,14 @@ const StorageEnvSchema = z
     S3_ENDPOINT: z.preprocess(blankToUndefined, z.url().optional()),
     S3_ACCESS_KEY_ID: optionalString,
     S3_SECRET_ACCESS_KEY: optionalString,
+    /** Set by Vercel. Its functions have a read-only, per-instance filesystem, so local storage cannot work there. */
+    VERCEL: optionalString,
   })
   .superRefine((env, ctx) => {
+    if (env.VERCEL && env.STORAGE_PROVIDER !== "s3") {
+      ctx.addIssue({ code: "custom", path: ["STORAGE_PROVIDER"], message: "Vercel-də fayllar serverdə saxlanıla bilməz — STORAGE_PROVIDER=s3 təyin edin (Cloudflare R2, AWS S3 və s.)." });
+      return;
+    }
     if (env.STORAGE_PROVIDER !== "s3") return;
     for (const key of ["S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"] as const) {
       if (!env[key]) ctx.addIssue({ code: "custom", path: [key], message: `STORAGE_PROVIDER=s3 üçün ${key} tələb olunur.` });

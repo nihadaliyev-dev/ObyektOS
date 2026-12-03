@@ -85,6 +85,19 @@ Checklist:
 
 Rate limits and Telegram update de-duplication are stored in PostgreSQL, so several app instances can run side by side.
 
+### Vercel
+
+1. Create a hosted PostgreSQL database (Neon, Supabase…) and an S3-compatible **private** bucket (Cloudflare R2, AWS S3).
+   Vercel functions have a read-only filesystem, so `STORAGE_PROVIDER=s3` is required there.
+2. Import the GitHub repo in Vercel (framework: Next.js, no overrides). Add the environment variables from section 2.
+   `DATABASE_URL` must be a **direct (non-pooled)** connection string, because migrations run during the build.
+3. Deploy. The `vercel-build` script runs `prisma migrate deploy` and then builds the app.
+4. Set `NEXT_PUBLIC_APP_URL` to the final https URL (e.g. `https://obyektos.vercel.app`) and **redeploy**, because
+   `NEXT_PUBLIC_*` values are baked in at build time.
+5. Telegram: either connect a company bot in **Tənzimləmələr** (the app registers the webhook itself), or register the
+   shared bot from your computer with the production values:
+   `TELEGRAM_BOT_TOKEN=… TELEGRAM_WEBHOOK_SECRET=… NEXT_PUBLIC_APP_URL=https://… npm run telegram:set-webhook`.
+
 ## 5. Scripts
 
 | Script | What it does |
