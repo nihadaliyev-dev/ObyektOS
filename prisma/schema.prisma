@@ -1,0 +1,372 @@
+// ObyektOS — multi-tenant construction financial control.
+// Every business entity is scoped by organizationId (directly or via Project).
+// Money: Decimal(14, 2). Quantities: Decimal(12, 3). Never use floats for money.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  ACCOUNTANT
+  FOREMAN
+}
+
+enum SubscriptionPlan {
+  START
+  BUSINESS
+  ENTERPRISE
+}
+
+enum CostCategory {
+  MATERIAL
+  LABOR
+  LOGISTICS
+  SUBCONTRACTOR
+  OTHER
+}
+
+enum ProjectStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum PackageType {
+  ECONOMY
+  STANDARD
+  PREMIUM
+  CUSTOM
+}
+
+enum StageStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum ExpenseStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+}
+
+enum ExpenseSource {
+  WEB
+  TELEGRAM_PHOTO
+  TELEGRAM_VOICE
+  TELEGRAM_TEXT
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CARD
+}
+
+enum WorkerLedgerType {
+  ADVANCE
+  WORK_COMPLETED
+  PAYOUT
+  DEDUCTION
+}
+
+model Organization {
+  id                 String           @id @default(cuid())
+  name               String
+  voen               String? // Azerbaijan Tax ID (VÖEN)
+  phone              String?
+  address            String?
+  logoUrl            String?
+  bankDetails        String?
+  proposalTerms      String? // Organization-specific notes/terms printed on PDF proposals (one per line)
+  priceAnomalyPct    Decimal          @default(10.00) @db.Decimal(5, 2) // Alert if unit price > +10%
+  qtyAnomalyPct      Decimal          @default(10.00) @db.Decimal(5, 2) // Alert if total qty > +10%
+  unbudgetedLimitAzn Decimal          @default(200.00) @db.Decimal(14, 2)
+  telegramBotToken   String?
+  telegramWebhookKey String?
+  plan               SubscriptionPlan @default(BUSINESS)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  users        User[]
+  catalogItems CatalogItem[]
+  projects     Project[]
+  workers      Worker[]
+  auditLogs    AuditLog[]
+}
+
+model User {
+  id               String       @id @default(cuid())
+  organizationId   String
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  email            String       @unique
+  passwordHash     String
+  fullName         String
+  phone            String?
+  role             UserRole     @default(OWNER)
+  telegramUserId   String?      @unique
+  telegramUsername String?
+  telegramLinkCode String?      @unique // 6-char code for /start LINK_CODE
+  activeProjectId  String? // Current selected site for Foreman in Telegram
+  isActive         Boolean      @default(true)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  assignedProjects  Project[]      @relation("ProjectForeman")
+  submittedExpenses Expense[]      @relation("ExpenseSubmitter")
+  approvedExpenses  Expense[]      @relation("ExpenseApprover")
+  siteLogs          DailySiteLog[]
+  auditLogs         AuditLog[]
+
+  @@index([organizationId])
+}
+
+model CatalogItem {
+  id                 String       @id @default(cuid())
+  organizationId     String
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name               String
+  category           CostCategory
+  unit               String // m², ədəd, kisə, metr, gün, komplekt, ton
+  defaultCostPrice   Decimal      @db.Decimal(14, 2) // Internal company cost
+  defaultClientPrice Decimal      @db.Decimal(14, 2) // Price quoted to client
+  defaultStageName   String? // e.g. "Elektrik", "Santexnika", "Malyar"
+  qtyPerSqmEconomy   Decimal?     @db.Decimal(10, 4) // Optional multiplier for auto-estimate
+  qtyPerSqmStandard  Decimal?     @db.Decimal(10, 4)
+  qtyPerSqmPremium   Decimal?     @db.Decimal(10, 4)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  estimateItems EstimateItem[]
+
+  @@index([organizationId, category])
+}
+
+model Project {
+  id                  String        @id @default(cuid())
+  organizationId      String
+  organization        Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name                String // e.g. "Ağ Şəhər — 128 m² Mənzil"
+  code                String // e.g. "OBY-2026-01"
+  address             String
+  clientName          String
+  clientPhone         String
+  areaSqm             Decimal       @db.Decimal(10, 2)
+  packageType         PackageType   @default(STANDARD)
+  status              ProjectStatus @default(ACTIVE)
+  startDate           DateTime?
+  targetEndDate       DateTime?
+  assignedForemanId   String?
+  assignedForeman     User?         @relation("ProjectForeman", fields: [assignedForemanId], references: [id], onDelete: SetNull)
+  clientPortalToken   String        @unique @default(cuid())
+  clientPortalEnabled Boolean       @default(true)
+  notes               String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  stages         ProjectStage[]
+  estimateItems  EstimateItem[]
+  expenses       Expense[]
+  clientPayments ClientPayment[]
+  workerLedger   WorkerLedgerEntry[]
+  dailySiteLogs  DailySiteLog[]
+
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@index([assignedForemanId])
+}
+
+model ProjectStage {
+  id          String      @id @default(cuid())
+  projectId   String
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String // Söküntü, Hörgü/Suvaq, Elektrik, Santexnika, Alçıpan/Malyar, Döşəmə/Kafel, Təhvil
+  orderIndex  Int
+  progressPct Int         @default(0) // 0 to 100
+  status      StageStatus @default(NOT_STARTED)
+  updatedAt   DateTime    @updatedAt
+
+  estimateItems EstimateItem[]
+  siteLogs      DailySiteLog[]
+
+  @@index([projectId, orderIndex])
+}
+
+model EstimateItem {
+  id              String        @id @default(cuid())
+  projectId       String
+  project         Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stageId         String?
+  stage           ProjectStage? @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  catalogItemId   String?
+  catalogItem     CatalogItem?  @relation(fields: [catalogItemId], references: [id], onDelete: SetNull)
+  name            String
+  category        CostCategory
+  unit            String
+  plannedQty      Decimal       @db.Decimal(12, 3)
+  unitCostPrice   Decimal       @db.Decimal(14, 2) // Hidden from client portal & PDF
+  unitClientPrice Decimal       @db.Decimal(14, 2) // Shown to client in PDF
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  expenses Expense[]
+
+  @@index([projectId])
+  @@index([stageId])
+  @@index([catalogItemId])
+}
+
+model Expense {
+  id              String        @id @default(cuid())
+  organizationId  String
+  projectId       String
+  project         Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  estimateItemId  String?
+  estimateItem    EstimateItem? @relation(fields: [estimateItemId], references: [id], onDelete: SetNull)
+  batchId         String? // Groups multiple line items extracted from a single receipt photo
+  submittedById   String
+  submittedBy     User          @relation("ExpenseSubmitter", fields: [submittedById], references: [id])
+  approvedById    String?
+  approvedBy      User?         @relation("ExpenseApprover", fields: [approvedById], references: [id])
+  status          ExpenseStatus @default(PENDING_APPROVAL)
+  source          ExpenseSource @default(WEB)
+  category        CostCategory
+  itemName        String
+  quantity        Decimal       @db.Decimal(12, 3)
+  unit            String
+  unitPrice       Decimal       @db.Decimal(14, 2)
+  totalAmount     Decimal       @db.Decimal(14, 2)
+  vendorName      String? // e.g. "Dərnəgül Tikinti Bazarı, Mağaza 14"
+  receiptImageUrl String?
+  rawTranscript   String? // Original voice note or OCR raw text
+  aiConfidence    Decimal?      @db.Decimal(4, 3) // 0.000 - 1.000
+  isAnomaly       Boolean       @default(false)
+  anomalySeverity String? // "WARNING" | "CRITICAL"
+  anomalyReasons  Json? // Array of { code, severity, messageAz, expectedValue, actualValue }
+  rejectionReason String?
+  expenseDate     DateTime      @default(now())
+  approvedAt      DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([organizationId, status])
+  @@index([projectId, status])
+  @@index([projectId, estimateItemId])
+  @@index([projectId, expenseDate])
+  @@index([batchId])
+  @@index([submittedById])
+  @@index([approvedById])
+}
+
+model ClientPayment {
+  id             String        @id @default(cuid())
+  organizationId String
+  projectId      String
+  project        Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  amount         Decimal       @db.Decimal(14, 2)
+  paymentMethod  PaymentMethod @default(CASH)
+  paidAt         DateTime      @default(now())
+  referenceNo    String?
+  note           String?
+  createdAt      DateTime      @default(now())
+
+  @@index([projectId])
+  @@index([organizationId])
+}
+
+model Worker {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  fullName       String
+  specialty      String // e.g. "Malyar", "Elektrik", "Santexnik", "Kafelçi", "Fəhlə"
+  phone          String?
+  dailyRate      Decimal?     @db.Decimal(14, 2)
+  isActive       Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  ledgerEntries WorkerLedgerEntry[]
+
+  @@index([organizationId])
+}
+
+model WorkerLedgerEntry {
+  id             String           @id @default(cuid())
+  organizationId String
+  projectId      String
+  project        Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  workerId       String
+  worker         Worker           @relation(fields: [workerId], references: [id], onDelete: Cascade)
+  type           WorkerLedgerType
+  amount         Decimal          @db.Decimal(14, 2)
+  description    String
+  entryDate      DateTime         @default(now())
+  createdAt      DateTime         @default(now())
+
+  @@index([organizationId, workerId])
+  @@index([projectId])
+  @@index([workerId])
+}
+
+model DailySiteLog {
+  id              String        @id @default(cuid())
+  projectId       String
+  project         Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  stageId         String?
+  stage           ProjectStage? @relation(fields: [stageId], references: [id], onDelete: SetNull)
+  authorId        String
+  author          User          @relation(fields: [authorId], references: [id])
+  summary         String
+  photoUrls       Json // String[]
+  visibleToClient Boolean       @default(false) // Owner approves before client sees it
+  logDate         DateTime      @default(now())
+  createdAt       DateTime      @default(now())
+
+  @@index([projectId, visibleToClient])
+  @@index([stageId])
+  @@index([authorId])
+}
+
+model AuditLog {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actorId        String?
+  actor          User?        @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  action         String // e.g. "EXPENSE_APPROVED", "ESTIMATE_UPDATED", "ANOMALY_OVERRIDDEN"
+  entityType     String
+  entityId       String
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@index([actorId])
+}
+
+/// Fixed-window counters shared by all app instances (login attempts, metered AI calls).
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime @db.Timestamptz(3)
+
+  @@index([resetAt])
+}
+
+/// Telegram update ids already accepted by the webhook (Telegram may redeliver; instances may race).
+model ProcessedTelegramUpdate {
+  botKey    String
+  updateId  BigInt
+  createdAt DateTime @default(now())
+
+  @@id([botKey, updateId])
+  @@index([createdAt])
+}

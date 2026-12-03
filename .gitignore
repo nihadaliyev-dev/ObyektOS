@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+!.env.example
+
+# project-local PostgreSQL cluster (npm run db:start)
+/.pgdata
+
+# local file storage (STORAGE_PROVIDER=local)
+/storage/
