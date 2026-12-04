@@ -26,6 +26,11 @@ interface TooltipEntry {
   payload?: { fill?: string };
 }
 
+/** Full manat axis ticks: 1000 → "1 000 ₼". */
+function aznAxis(value: number): string {
+  return `${formatNumber(String(value), 0)} ₼`;
+}
+
 function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: TooltipEntry[]; label?: string | number }) {
   if (!active || !payload?.length) return null;
   return (
@@ -214,7 +219,7 @@ export function CashflowChart({ data }: { data: CashflowRow[] }) {
           <BarChart data={data} barGap={2} barCategoryGap="30%" margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
             <XAxis dataKey="month" {...axisProps} />
-            <YAxis {...axisProps} width={44} tickFormatter={compactAzn} />
+            <YAxis {...axisProps} width={72} tickFormatter={aznAxis} allowDecimals={false} />
             <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--muted)", opacity: 0.6 }} />
             <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
             <Bar dataKey="inflow" name="Daxilolma" fill={SERIES[1]} radius={[4, 4, 0, 0]} maxBarSize={18} />

@@ -95,6 +95,19 @@ export async function requireAuth(): Promise<AuthContext> {
   return ctx;
 }
 
+/**
+ * Platform operators (not customer directors): may see server/env diagnostics.
+ * `SUPER_ADMIN_EMAILS` is a comma-separated list; in development everyone qualifies.
+ */
+export function isSuperAdmin(ctx: Pick<AuthContext, "email">): boolean {
+  if (process.env.NODE_ENV === "development") return true;
+  const list = (process.env.SUPER_ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return list.includes(ctx.email.trim().toLowerCase());
+}
+
 export function assertPermission(ctx: AuthContext, permission: Permission): void {
   if (!can(ctx.role, permission)) throw new ForbiddenError(permission);
 }

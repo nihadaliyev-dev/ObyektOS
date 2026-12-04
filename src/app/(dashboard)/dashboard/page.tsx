@@ -53,6 +53,8 @@ async function ExecutiveDashboard({ ctx }: { ctx: AuthContext }) {
     listExpenses({ take: 6 }),
   ]);
   const budgetUsed = totals.budgetUsedPct ? toDecimal(totals.budgetUsedPct).toNumber() : 0;
+  const hasPlan = toDecimal(totals.plannedInternalCost).greaterThan(0);
+  const hasCashflow = cashflow.some((r) => r.inflow !== 0 || r.outflow !== 0);
   const liveProfitNegative = toDecimal(totals.liveEstimatedProfit).isNegative();
   const topProjects = [...projects].sort((a, b) => toChartNumber(b.financials.contractValue) - toChartNumber(a.financials.contractValue)).slice(0, 3);
   const pickerProjects = projects.map((p) => ({ id: p.id, name: p.name, code: p.code }));
@@ -124,7 +126,7 @@ async function ExecutiveDashboard({ ctx }: { ctx: AuthContext }) {
             label="Faktiki xərc"
             icon={<Wallet />}
             value={<CountUp value={totals.actualApprovedCost} />}
-            sub={<>planın {formatPct(totals.budgetUsedPct)}-i</>}
+            sub={hasPlan && totals.budgetUsedPct ? <>planın {formatPct(totals.budgetUsedPct)}-i</> : "Smeta təyin edilməyib"}
           />
           <StatTile
             label="Gözlənilən mənfəət"
@@ -177,7 +179,11 @@ async function ExecutiveDashboard({ ctx }: { ctx: AuthContext }) {
 
         {/* Cashflow */}
         <Panel title="Pul axını" action={<span className="text-xs text-muted-foreground">son 6 ay</span>} className="xl:col-span-4">
-          <CashflowChart data={cashflow} />
+          {hasCashflow ? (
+            <CashflowChart data={cashflow} />
+          ) : (
+            <EmptyState title="Hələ pul axını yoxdur" description="Müştəri ödənişləri və təsdiqlənmiş xərclər burada aylar üzrə görünəcək." />
+          )}
         </Panel>
 
         {/* Budget + categories */}

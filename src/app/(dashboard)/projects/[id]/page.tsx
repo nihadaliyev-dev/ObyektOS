@@ -97,8 +97,10 @@ export default async function ProjectPage({ params, searchParams }: { params: Pa
               </a>
             </div>
             <p className="text-xs text-muted-foreground">
-              {project.areaSqm.toString()} m² · {PACKAGE_LABELS[project.packageType]} · prorab: {project.assignedForeman?.fullName ?? "təyin edilməyib"} ·{" "}
-              {formatDateAz(project.startDate)} → {formatDateAz(project.targetEndDate)}
+              {project.areaSqm.toString()} m² · {PACKAGE_LABELS[project.packageType]} · prorab: {project.assignedForeman?.fullName ?? "təyin edilməyib"}
+              {project.startDate || project.targetEndDate
+                ? ` · ${formatDateAz(project.startDate)} → ${formatDateAz(project.targetEndDate)}`
+                : null}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

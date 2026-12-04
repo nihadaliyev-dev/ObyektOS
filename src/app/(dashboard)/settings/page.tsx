@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { BotConnectForm, BotDisconnectButton, ProfileForm, ThresholdsForm } from "@/components/settings/settings-forms";
 import { AddMemberDialog, MemberActiveSwitch, RoleSelect, TelegramCell } from "@/components/settings/team-controls";
 import { DataTable, PageHeader, Panel, Pill } from "@/components/shared/primitives";
-import { requireUserOrRedirect } from "@/lib/auth";
+import { isSuperAdmin, requireUserOrRedirect } from "@/lib/auth";
 import { can, ROLE_LABELS_AZ } from "@/lib/auth/permissions";
 import { getOrganization, listTeam } from "@/lib/dal/organization";
 import { getOrganizationBotToken } from "@/lib/dal/telegram";
@@ -42,19 +42,21 @@ export default async function SettingsPage() {
     <div className="space-y-5">
       <PageHeader title="Tənzimləmələr" description="Şirkət profili, anomaliya hədləri, komanda və bildiriş kanalları" />
 
-      <Panel title="Sistem vəziyyəti" bodyClassName="p-0">
-        <ul className="divide-y text-sm">
-          {systemStatus().map((c) => (
-            <li key={c.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-start sm:gap-4">
-              <div className="flex w-52 shrink-0 items-center gap-2">
-                <Pill tone={STATUS_TONE[c.state]}>{STATUS_LABEL[c.state]}</Pill>
-                <span className="font-medium">{c.label}</span>
-              </div>
-              <p className="min-w-0 whitespace-pre-line break-words text-muted-foreground">{c.detail}</p>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+      {isSuperAdmin(ctx) ? (
+        <Panel title="Sistem vəziyyəti" bodyClassName="p-0">
+          <ul className="divide-y text-sm">
+            {systemStatus().map((c) => (
+              <li key={c.id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-start sm:gap-4">
+                <div className="flex w-52 shrink-0 items-center gap-2">
+                  <Pill tone={STATUS_TONE[c.state]}>{STATUS_LABEL[c.state]}</Pill>
+                  <span className="font-medium">{c.label}</span>
+                </div>
+                <p className="min-w-0 whitespace-pre-line break-words text-muted-foreground">{c.detail}</p>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      ) : null}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Şirkət profili">

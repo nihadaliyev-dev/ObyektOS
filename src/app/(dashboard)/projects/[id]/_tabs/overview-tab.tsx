@@ -38,12 +38,9 @@ export async function OverviewTab({ ctx, project, financials }: TabProps & { fin
       ) : null}
 
       {financials ? (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          <SummaryCard label="Müqavilə" value={financials.contractValue} />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <SummaryCard label="Plan maya" value={financials.plannedInternalCost} />
-          <SummaryCard label="Faktiki xərc" value={financials.actualApprovedCost} />
           <SummaryCard label="Təsdiq gözləyən" value={financials.pendingCost} />
-          <SummaryCard label="Canlı mənfəət" value={financials.liveEstimatedProfit} signed />
           <SummaryCard label="Pul axını" value={financials.projectCashflow} signed hint="Ödənişlər − xərclər" />
         </div>
       ) : null}

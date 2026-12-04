@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSession, destroySession, hashPassword, verifyPassword } from "@/lib/auth";
 import { completeOnboarding } from "@/lib/dal/organization";
+import { demoLoginEmail } from "@/lib/demo";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, consumeRateLimit, recordFailure, resetRateLimit } from "@/lib/rate-limit";
 import { LoginSchema, OnboardingSchema, RegisterSchema } from "@/lib/validation/auth";
@@ -14,6 +15,8 @@ const LOGIN_LIMIT = 5;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const REGISTER_LIMIT = 5;
 const REGISTER_WINDOW_MS = 60 * 60 * 1000;
+const DEMO_LIMIT = 20;
+const DEMO_WINDOW_MS = 60 * 60 * 1000;
 
 /** Best-effort client IP (first X-Forwarded-For hop set by the reverse proxy). */
 async function clientIp(): Promise<string> {
@@ -52,6 +55,24 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
   await resetRateLimit(limitKey);
   await createSession(user);
   redirect(safeNextPath(formData.get("next")));
+}
+
+/** One-click sign-in to the seeded demo company (see src/lib/demo.ts for when it is enabled). */
+export async function demoLoginAction(_prev: FormState): Promise<FormState> {
+  const email = demoLoginEmail();
+  if (!email) return fail("Demo hesab hazırda aktiv deyil.");
+
+  const quota = await consumeRateLimit(`demo:${await clientIp()}`, DEMO_LIMIT, DEMO_WINDOW_MS);
+  if (!quota.allowed) return fail(`Çox sayda cəhd. ${Math.ceil(quota.retryAfterSeconds / 60)} dəqiqə sonra yenidən yoxlayın.`);
+
+  const user = await prisma.user.findUnique({
+    where: { email },
+    select: { id: true, organizationId: true, isActive: true },
+  });
+  if (!user || !user.isActive) return fail("Demo hesab hələ hazır deyil. Demo məlumatları yükləmək üçün `npm run db:seed` işlədin.");
+
+  await createSession(user);
+  redirect("/dashboard");
 }
 
 export async function registerAction(_prev: FormState, formData: FormData): Promise<FormState> {
