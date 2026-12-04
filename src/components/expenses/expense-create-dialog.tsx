@@ -101,7 +101,7 @@ function ExpenseFields({ errors, options }: { errors: Errors; options: EstimateO
         <FormField name="vendorName" label="Satıcı" placeholder="Bakı Tikinti Bazarı" errors={errors?.vendorName} />
         <FormField name="expenseDate" type="date" label="Tarix" defaultValue={toDateInput(new Date())} errors={errors?.expenseDate} />
       </div>
-      {total ? <p className="tabular rounded-lg bg-muted px-3 py-2 text-sm">Cəmi: {total}</p> : null}
+      {total ? <p className="tabular rounded-xl bg-muted px-3.5 py-2.5 text-sm">Cəmi: {total}</p> : null}
     </>
   );
 }

@@ -2,6 +2,7 @@
 
 /**
  * Dashboard charts (Recharts). Follows the dataviz method:
+ *  - "Plan" marks carry a 135° hatch texture (secondary encoding: planned ≠ real money)
  *  - categorical colours from the validated palette tokens (--series-1..5), fixed order per entity
  *  - thin bars with 4px rounded data-ends and a 2px gap, recessive horizontal grid, one y-axis
  *  - a legend for ≥ 2 series, a hover tooltip on every mark, and a table view (light-mode contrast relief)
@@ -28,7 +29,7 @@ interface TooltipEntry {
 function ChartTooltip({ active, payload, label }: { active?: boolean; payload?: TooltipEntry[]; label?: string | number }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-md">
+    <div className="rounded-2xl bg-popover px-3.5 py-2.5 text-xs shadow-pop ring-1 ring-foreground/5">
       {label !== undefined ? <p className="mb-1 font-medium text-popover-foreground">{label}</p> : null}
       <ul className="space-y-0.5">
         {payload.map((p) => (
@@ -49,12 +50,24 @@ function ChartFrame({ chart, table, height = 260 }: { chart: ReactNode; table: R
   return (
     <div>
       <div className="mb-2 flex justify-end">
-        <button type="button" onClick={() => setAsTable((v) => !v)} className="text-xs font-medium text-muted-foreground hover:text-foreground">
+        <button type="button" onClick={() => setAsTable((v) => !v)} className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
           {asTable ? "Qrafik kimi göstər" : "Cədvəl kimi göstər"}
         </button>
       </div>
       {asTable ? table : <div style={{ height }}>{chart}</div>}
     </div>
+  );
+}
+
+/** 135° hatch over a series colour, used for planned (not yet real) amounts. */
+function HatchPattern({ id, color }: { id: string; color: string }) {
+  return (
+    <defs>
+      <pattern id={id} patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(135)">
+        <rect width="6" height="6" fill={color} />
+        <rect width="2" height="6" fill="var(--card)" opacity="0.45" />
+      </pattern>
+    </defs>
   );
 }
 
@@ -81,13 +94,14 @@ export function PlanFactChart({ data }: { data: PlanFactRow[] }) {
       chart={
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} barGap={2} barCategoryGap="28%" margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <HatchPattern id="hatch-plan" color={SERIES[1]} />
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
             <XAxis dataKey="name" {...axisProps} interval={0} tickFormatter={(v: string) => (v.length > 18 ? `${v.slice(0, 17)}…` : v)} />
             <YAxis {...axisProps} width={44} tickFormatter={compactAzn} />
             <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--muted)", opacity: 0.6 }} />
             <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
             {PLAN_FACT_SERIES.map((s) => (
-              <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} radius={[4, 4, 0, 0]} maxBarSize={22} />
+              <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.key === "plan" ? "url(#hatch-plan)" : s.color} radius={[4, 4, 0, 0]} maxBarSize={22} />
             ))}
           </BarChart>
         </ResponsiveContainer>
@@ -198,13 +212,13 @@ export function CashflowChart({ data }: { data: CashflowRow[] }) {
       chart={
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} barGap={2} barCategoryGap="30%" margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
-            <CartesianGrid vertical={false} stroke="var(--border)" />
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
             <XAxis dataKey="month" {...axisProps} />
             <YAxis {...axisProps} width={44} tickFormatter={compactAzn} />
             <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--muted)", opacity: 0.6 }} />
             <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
-            <Bar dataKey="inflow" name="Müştəri ödənişləri" fill={SERIES[0]} radius={[4, 4, 0, 0]} maxBarSize={20} />
-            <Bar dataKey="outflow" name="Xərclər" fill={SERIES[1]} radius={[4, 4, 0, 0]} maxBarSize={20} />
+            <Bar dataKey="inflow" name="Daxilolma" fill={SERIES[1]} radius={[4, 4, 0, 0]} maxBarSize={18} />
+            <Bar dataKey="outflow" name="Xərclər" fill={SERIES[0]} radius={[4, 4, 0, 0]} maxBarSize={18} />
           </BarChart>
         </ResponsiveContainer>
       }

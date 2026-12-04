@@ -34,7 +34,7 @@ export async function ReportsTab({ ctx, project }: TabProps) {
               const photos = Array.isArray(log.photoUrls) ? log.photoUrls.filter((u): u is string => typeof u === "string") : [];
               const canDelete = canPublish || (log.authorId === ctx.userId && !log.visibleToClient);
               return (
-                <li key={log.id} className="rounded-xl border bg-card p-4">
+                <li key={log.id} className="surface p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-xs text-muted-foreground">

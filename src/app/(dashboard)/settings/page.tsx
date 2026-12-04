@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MessageCircle } from "lucide-react";
 import { redirect } from "next/navigation";
 import { BotConnectForm, BotDisconnectButton, ProfileForm, ThresholdsForm } from "@/components/settings/settings-forms";
 import { AddMemberDialog, MemberActiveSwitch, RoleSelect, TelegramCell } from "@/components/settings/team-controls";
@@ -39,7 +40,7 @@ export default async function SettingsPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Tənzimləmələr" description="Şirkət profili, anomaliya hədləri, komanda və Telegram Prorab Bot" />
+      <PageHeader title="Tənzimləmələr" description="Şirkət profili, anomaliya hədləri, komanda və bildiriş kanalları" />
 
       <Panel title="Sistem vəziyyəti" bodyClassName="p-0">
         <ul className="divide-y text-sm">
@@ -94,7 +95,7 @@ export default async function SettingsPage() {
                     {own?.username ? null : <span className="text-muted-foreground"> (Telegram cavab vermədi)</span>}
                   </p>
                   {own?.webhook ? (
-                    <div className="rounded-lg border bg-muted/30 p-3 text-xs">
+                    <div className="rounded-2xl bg-muted/60 p-3.5 text-xs">
                       <p>
                         Webhook: <span className="break-all font-mono">{own.webhook.url || "qeydiyyatda deyil"}</span>
                       </p>
@@ -114,7 +115,7 @@ export default async function SettingsPage() {
                   {httpsApp ? (
                     <BotConnectForm />
                   ) : (
-                    <p className="rounded-lg border border-warning/30 bg-warning/5 p-3 text-xs">
+                    <p className="rounded-2xl border border-warning/30 bg-warning/5 p-3.5 text-xs">
                       Şirkət botu üçün tətbiq https ünvanında işləməlidir (NEXT_PUBLIC_APP_URL). Lokal mühitdə ümumi botu <code>npm run telegram:poll</code> ilə yoxlayın.
                     </p>
                   )}
@@ -123,6 +124,31 @@ export default async function SettingsPage() {
               <p className="text-xs text-muted-foreground">
                 Bağlanma: komandada istifadəçi üçün kod yaradın, istifadəçi bota <code>/start KOD</code> göndərir. Qaimə bildirişləri Telegram-ı bağlı direktorlara gedir.
               </p>
+            </div>
+          </Panel>
+
+          <Panel title="WhatsApp bildirişləri" action={<Pill tone="neutral">Tezliklə</Pill>}>
+            <div aria-disabled="true" className="space-y-4 text-sm">
+              <div className="flex items-start gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#25D366]/12 text-[#128C7E]">
+                  <MessageCircle className="size-5" />
+                </span>
+                <p className="text-muted-foreground">
+                  Prorablar qəbzi WhatsApp-dan göndərəcək, direktor isə anomaliya, təsdiq və gündəlik hesabatları şirkətin rəsmi WhatsApp nömrəsindən
+                  avtomatik alacaq. Qoşulma heç bir kod tələb etməyəcək — istifadəçi profildəki telefon nömrəsi ilə tanınacaq.
+                </p>
+              </div>
+              <ul className="grid gap-2 opacity-60 sm:grid-cols-2">
+                {["Anomaliya xəbərdarlığı", "Təsdiq / rədd bildirişi", "Gündəlik hesabat", "Müştəriyə irəliləyiş xəbəri"].map((label) => (
+                  <li key={label} className="flex items-center justify-between gap-2 rounded-2xl bg-muted/60 px-3.5 py-2.5">
+                    <span>{label}</span>
+                    <span aria-hidden className="h-5 w-9 rounded-full bg-input p-0.5">
+                      <span className="block size-4 rounded-full bg-card shadow-sm" />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-muted-foreground">WhatsApp Business hesabı təsdiqləndikdən sonra aktivləşdiriləcək. Hələlik bildirişlər Telegram ilə gedir.</p>
             </div>
           </Panel>
         </div>

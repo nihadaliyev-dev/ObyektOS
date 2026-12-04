@@ -24,7 +24,7 @@ export function FormField({ name, label, hint, errors, className, id, ...props }
         name={name}
         aria-invalid={hasError || undefined}
         aria-describedby={hasError ? errorId : undefined}
-        className="h-10"
+        className="h-11"
         {...props}
       />
       {hasError ? (
@@ -54,7 +54,7 @@ export function TextareaField({ name, label, errors, className, id, ...props }: 
         id={inputId}
         name={name}
         aria-invalid={hasError || undefined}
-        className="min-h-20 w-full rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive"
+        className="min-h-20 w-full rounded-xl border border-input bg-card px-3 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/15 aria-invalid:border-destructive"
         {...props}
       />
       {hasError ? <p className="text-xs text-danger">{errors?.[0]}</p> : null}
@@ -65,7 +65,7 @@ export function TextareaField({ name, label, errors, className, id, ...props }: 
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
-    <div role="alert" className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+    <div role="alert" className="rounded-xl border border-danger/25 bg-danger/5 px-3.5 py-2.5 text-sm text-danger">
       {message}
     </div>
   );

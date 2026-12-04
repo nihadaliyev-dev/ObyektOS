@@ -6,13 +6,18 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-canvas: var(--canvas);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -52,107 +57,190 @@
 }
 
 :root {
-  /* ObyektOS executive palette */
-  --background: #f8fafc; /* Crisp Canvas */
-  --foreground: #0f172a; /* Deep Slate */
-  --card: #ffffff; /* Surface White */
-  --card-foreground: #0f172a;
+  /* ObyektOS 2027 — warm paper canvas, ink actions, ember accent */
+  --canvas: #e8e6e1; /* outer frame behind the app surface */
+  --background: #f4f3ef; /* app surface */
+  --foreground: #17140f; /* warm ink */
+  --card: #ffffff;
+  --card-foreground: #17140f;
   --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #1d4ed8; /* Cobalt */
+  --popover-foreground: #17140f;
+  --primary: #f05a1a; /* ember */
   --primary-foreground: #ffffff;
-  --secondary: #f1f5f9;
-  --secondary-foreground: #0f172a;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #eff6ff;
-  --accent-foreground: #1e3a8a;
-  --destructive: #ef4444; /* Crimson */
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #1d4ed8;
-  --success: #10b981; /* Emerald */
-  --warning: #f59e0b; /* Amber */
-  --danger: #ef4444; /* Crimson */
-  /* Chart series — dataviz reference palette, validated (light, surface #fff) */
-  --series-1: #257de0;
-  --series-2: #f47230;
-  --series-3: #00b894;
-  --series-4: #f2a600;
-  --series-5: #ee7fac;
-  --chart-1: #1d4ed8;
-  --chart-2: #0f172a;
-  --chart-3: #10b981;
-  --chart-4: #f59e0b;
-  --chart-5: #94a3b8;
-  --radius: 0.5rem;
-  --sidebar: #0f172a; /* Obsidian sidebar */
-  --sidebar-foreground: #cbd5e1;
-  --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #0f172a;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1e293b;
-  --sidebar-ring: #3b82f6;
+  --ink: #17140f; /* primary action buttons, active nav pill */
+  --ink-foreground: #ffffff;
+  --secondary: #efede8;
+  --secondary-foreground: #17140f;
+  --muted: #efede8;
+  --muted-foreground: #736c63;
+  --accent: #fdeee6;
+  --accent-foreground: #b13b0a;
+  --destructive: #e5484d;
+  --border: #e7e4de;
+  --input: #dedad3;
+  --ring: #f05a1a;
+  --success: #12a150;
+  --warning: #e09b00;
+  --danger: #e5484d;
+  /* Chart series — validated (dataviz validator, light, surface #fff): ember, cobalt, teal, amber, orchid */
+  --series-1: #f05a1a;
+  --series-2: #3a6ad6;
+  --series-3: #0f9e86;
+  --series-4: #d99a00;
+  --series-5: #b04fc9;
+  --chart-1: #f05a1a;
+  --chart-2: #17140f;
+  --chart-3: #0f9e86;
+  --chart-4: #d99a00;
+  --chart-5: #a39d94;
+  --radius: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(23 20 15 / 0.04), 0 8px 24px -12px rgb(23 20 15 / 0.08);
+  --shadow-pop: 0 12px 40px -12px rgb(23 20 15 / 0.25);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #736c63;
+  --sidebar-primary: #17140f;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #efede8;
+  --sidebar-accent-foreground: #17140f;
+  --sidebar-border: #e7e4de;
+  --sidebar-ring: #f05a1a;
 }
 
 .dark {
-  --background: #0b1120;
-  --foreground: #e2e8f0;
-  --card: #111827;
-  --card-foreground: #e2e8f0;
-  --popover: #111827;
-  --popover-foreground: #e2e8f0;
-  --primary: #3b82f6;
+  --canvas: #0a0908;
+  --background: #12110f;
+  --foreground: #f1efe9;
+  --card: #1b1a17;
+  --card-foreground: #f1efe9;
+  --popover: #201e1b;
+  --popover-foreground: #f1efe9;
+  --primary: #ff6a2b;
   --primary-foreground: #ffffff;
-  --secondary: #1e293b;
-  --secondary-foreground: #e2e8f0;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #172554;
-  --accent-foreground: #dbeafe;
-  --destructive: #f87171;
-  --border: #1f2937;
-  --input: #334155;
-  --ring: #3b82f6;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  /* Chart series — dark steps, validated against surface #111827 */
-  --series-1: #338ced;
-  --series-2: #e76624;
-  --series-3: #00a888;
-  --series-4: #d28e05;
-  --series-5: #e24d8b;
-  --chart-1: #3b82f6;
-  --chart-2: #e2e8f0;
-  --chart-3: #34d399;
-  --chart-4: #fbbf24;
-  --chart-5: #64748b;
-  --sidebar: #020617;
-  --sidebar-foreground: #94a3b8;
-  --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #020617;
-  --sidebar-accent: #0f172a;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #0f172a;
-  --sidebar-ring: #3b82f6;
+  --ink: #f1efe9;
+  --ink-foreground: #17140f;
+  --secondary: #262420;
+  --secondary-foreground: #f1efe9;
+  --muted: #262420;
+  --muted-foreground: #a39d94;
+  --accent: #3a1d0f;
+  --accent-foreground: #ffb38f;
+  --destructive: #f2666a;
+  --border: #2b2925;
+  --input: #34312c;
+  --ring: #ff6a2b;
+  --success: #3ccf7f;
+  --warning: #f5b938;
+  --danger: #f2666a;
+  /* Chart series — dark steps, validated against surface #1b1a18 */
+  --series-1: #e8601f;
+  --series-2: #5b8cf0;
+  --series-3: #13a088;
+  --series-4: #c98f05;
+  --series-5: #b866d6;
+  --chart-1: #ff6a2b;
+  --chart-2: #f1efe9;
+  --chart-3: #3ccf7f;
+  --chart-4: #f5b938;
+  --chart-5: #6e685f;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.5);
+  --shadow-pop: 0 16px 48px -12px rgb(0 0 0 / 0.7);
+  --sidebar: #1b1a17;
+  --sidebar-foreground: #a39d94;
+  --sidebar-primary: #f1efe9;
+  --sidebar-primary-foreground: #17140f;
+  --sidebar-accent: #262420;
+  --sidebar-accent-foreground: #f1efe9;
+  --sidebar-border: #2b2925;
+  --sidebar-ring: #ff6a2b;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+  body {
+    @apply bg-canvas text-foreground;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 25%, transparent);
   }
 }
 @layer utilities {
   /* Every financial column uses fixed-width digits so amounts align. */
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+  /* Soft elevated surface used by every card/panel. */
+  .surface {
+    background: var(--card);
+    border-radius: 1.5rem;
+    box-shadow: var(--shadow-card);
+  }
+  /* Diagonal hatch used for "plan" marks and highlight tiles (texture = secondary encoding). */
+  .hatch {
+    background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.18) 0 2px, transparent 2px 7px);
+  }
+  .page-enter {
+    animation: page-enter 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+    background: var(--muted);
+  }
+  .shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--card) 70%, transparent), transparent);
+    animation: shimmer 1.3s infinite;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes route-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  20% {
+    transform: scaleX(0.35);
+  }
+  60% {
+    transform: scaleX(0.7);
+  }
+  100% {
+    transform: scaleX(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .shimmer::after {
+    animation: none;
   }
 }

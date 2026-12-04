@@ -55,7 +55,7 @@ export default async function PortalPage({ params }: Props) {
       </header>
 
       <main className="mx-auto max-w-2xl space-y-6 px-4 py-6">
-        <section className="flex items-center gap-5 rounded-2xl border bg-card p-5">
+        <section className="flex items-center gap-5 surface p-5">
           <ProgressRing value={view.progressPct} />
           <div className="min-w-0 space-y-1">
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Hörmətli {project.clientName}</p>
@@ -70,7 +70,7 @@ export default async function PortalPage({ params }: Props) {
           </div>
         </section>
 
-        <section aria-labelledby="stages-title" className="rounded-2xl border bg-card p-5">
+        <section aria-labelledby="stages-title" className="surface p-5">
           <h2 id="stages-title" className="mb-4 font-semibold">
             İş mərhələləri
           </h2>
@@ -84,11 +84,11 @@ export default async function PortalPage({ params }: Props) {
           {view.logs.length > 0 ? (
             <PhotoFeed groups={groupLogs(view.logs)} />
           ) : (
-            <p className="rounded-2xl border bg-card p-6 text-center text-sm text-muted-foreground">Hələ paylaşılmış hesabat yoxdur. Yeniliklər burada görünəcək.</p>
+            <p className="surface p-6 text-center text-sm text-muted-foreground">Hələ paylaşılmış hesabat yoxdur. Yeniliklər burada görünəcək.</p>
           )}
         </section>
 
-        <section aria-labelledby="finance-title" className="rounded-2xl border bg-card p-5">
+        <section aria-labelledby="finance-title" className="surface p-5">
           <h2 id="finance-title" className="mb-4 font-semibold">
             Ödənişlər
           </h2>

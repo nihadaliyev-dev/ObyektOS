@@ -72,11 +72,11 @@ export default async function ProjectPage({ params, searchParams }: { params: Pa
 
   return (
     <div className="space-y-5">
-      <Link href="/projects" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link href="/projects" className="inline-flex items-center gap-1.5 rounded-full bg-card py-1.5 pr-3.5 pl-2 text-sm text-muted-foreground shadow-card transition-colors hover:text-foreground">
         <ArrowLeft className="size-4" /> Obyektlər
       </Link>
 
-      <header className="rounded-xl border bg-card p-4 sm:p-5">
+      <header className="surface p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -84,7 +84,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pa
               <ProjectStatusPill status={project.status} />
               {money ? <HealthPill health={money.health} /> : null}
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight">{project.name}</h1>
+            <h1 className="text-[1.75rem] leading-tight font-semibold tracking-[-0.03em] sm:text-[2rem]">{project.name}</h1>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <MapPin className="size-3.5" /> {project.address}
@@ -103,7 +103,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pa
           </div>
           <div className="flex flex-wrap gap-2">
             {can(ctx.role, "expense:create") ? (
-              <Link href={`/projects/${project.id}?tab=expenses&new=1`} className={buttonVariants()}>
+              <Link href={`/projects/${project.id}?tab=expenses&new=1`} className={buttonVariants({ variant: "brand" })}>
                 <Plus /> Xərc əlavə et
               </Link>
             ) : null}
@@ -148,12 +148,12 @@ export default async function ProjectPage({ params, searchParams }: { params: Pa
           </div>
         </div>
 
-        <div className={cn("mt-5 grid gap-4 border-t pt-4", money ? "grid-cols-2 lg:grid-cols-5" : "grid-cols-1")}>
-          <div>
-            <p className="text-xs text-muted-foreground">İrəliləyiş</p>
-            <div className="mt-1.5 flex items-center gap-2">
-              <Bar value={progressPct} />
-              <span className="tabular text-sm font-semibold">{progressPct}%</span>
+        <div className={cn("mt-6 grid gap-3", money ? "grid-cols-2 lg:grid-cols-5" : "grid-cols-1")}>
+          <div className="hatch rounded-2xl bg-primary p-3.5 text-primary-foreground">
+            <p className="text-xs opacity-85">İrəliləyiş</p>
+            <p className="tabular mt-1 text-2xl leading-none font-semibold tracking-tight">{progressPct}%</p>
+            <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/25">
+              <div className="h-full rounded-full bg-white transition-[width] duration-700" style={{ width: `${Math.min(100, progressPct)}%` }} />
             </div>
           </div>
           {money ? (
@@ -188,15 +188,15 @@ export default async function ProjectPage({ params, searchParams }: { params: Pa
         </div>
       </header>
 
-      <nav className="-mx-1 flex gap-1 overflow-x-auto border-b px-1" aria-label="Obyekt bölmələri">
+      <nav className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:w-fit sm:rounded-full sm:bg-card sm:p-1 sm:shadow-card" aria-label="Obyekt bölmələri">
         {tabs.map((t) => (
           <Link
             key={t.key}
             href={t.key === "overview" ? `/projects/${project.id}` : `/projects/${project.id}?tab=${t.key}`}
             aria-current={t.key === tab ? "page" : undefined}
             className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
-              t.key === tab ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+              "rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+              t.key === tab ? "bg-ink text-ink-foreground" : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground sm:bg-transparent",
             )}
           >
             {t.label}
@@ -223,7 +223,7 @@ function ProfitThermometer({ live, planned, liveMargin, health }: { live: string
   const value = kept ? Math.max(0, kept.toNumber()) : 0;
   const tone = health === "LOSS" ? "danger" : health === "AT_RISK" ? "warning" : "success";
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 rounded-2xl bg-muted/60 p-3.5">
       <p className="text-xs text-muted-foreground">Canlı mənfəət</p>
       <p className="mt-0.5 truncate text-base font-semibold">
         <Money value={live} signed /> <Pct value={liveMargin} className="text-xs font-normal text-muted-foreground" />
@@ -238,9 +238,9 @@ function ProfitThermometer({ live, planned, liveMargin, health }: { live: string
 
 function Metric({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 rounded-2xl bg-muted/60 p-3.5">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-0.5 truncate text-base font-semibold">{value}</p>
+      <p className="mt-1 truncate text-lg font-semibold tracking-tight">{value}</p>
       {sub ? <p className="truncate text-xs text-muted-foreground">{sub}</p> : null}
     </div>
   );

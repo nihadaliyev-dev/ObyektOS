@@ -60,7 +60,7 @@ export function LedgerEntryDialog({
             {LEDGER_ACTIONS.map((a) => (
               <label
                 key={a.type}
-                className="flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm has-checked:border-primary has-checked:bg-primary/5"
+                className="flex cursor-pointer items-start gap-2 rounded-2xl border p-2.5 text-sm has-checked:border-primary has-checked:bg-primary/5"
               >
                 <input type="radio" name="type" value={a.type} defaultChecked={a.type === defaultType} className="mt-0.5 accent-[var(--primary)]" />
                 <span>

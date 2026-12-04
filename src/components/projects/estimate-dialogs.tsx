@@ -163,7 +163,7 @@ function EstimateItemFields({ errors, stages, catalog, item }: Omit<ItemDialogPr
         />
       </div>
       {preview ? (
-        <p className="tabular rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
+        <p className="tabular rounded-xl bg-muted px-3.5 py-2.5 text-xs text-muted-foreground">
           Cəmi maya {formatAzn(preview.cost)} · Cəmi müştəri {formatAzn(preview.client)} · Marja{" "}
           <span className={toDecimal(preview.margin).isNegative() ? "font-medium text-danger" : "font-medium text-foreground"}>
             {formatAzn(preview.margin)}
@@ -236,7 +236,7 @@ export function GenerateEstimateDialog({
             </SelectField>
           </div>
           {hasItems ? (
-            <label className="flex items-start gap-2 rounded-lg border p-3 text-sm">
+            <label className="flex items-start gap-2 rounded-2xl border p-3 text-sm">
               <input type="checkbox" name="replaceExisting" className="mt-0.5 size-4 accent-[var(--primary)]" />
               <span>
                 <span className="font-medium">Mövcud smetanı əvəz et</span>

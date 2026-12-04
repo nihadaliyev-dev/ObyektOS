@@ -27,7 +27,9 @@ interface Props {
   aiReady: boolean;
   canApprove: boolean;
   triggerLabel?: string;
-  triggerVariant?: "default" | "outline";
+  triggerVariant?: "default" | "outline" | "brand";
+  triggerSize?: "default" | "lg";
+  triggerClassName?: string;
 }
 
 const MODES: { key: Mode; label: string; icon: typeof Camera }[] = [
@@ -40,7 +42,7 @@ const MODES: { key: Mode; label: string; icon: typeof Camera }[] = [
  * "AI Qaimə / Səs Yüklə" — receipt photo, voice note or text → AI extraction → pending expense batch.
  * Doubles as the live sales demo of the Telegram flow without leaving the browser.
  */
-export function AiIntakeDialog({ projects, projectId, aiReady, canApprove, triggerLabel = "AI Qaimə / Səs Yüklə", triggerVariant = "outline" }: Props) {
+export function AiIntakeDialog({ projects, projectId, aiReady, canApprove, triggerLabel = "AI Qaimə / Səs Yüklə", triggerVariant = "outline", triggerSize = "default", triggerClassName }: Props) {
   const [open, setOpen] = useState(false);
   const [instance, setInstance] = useState(0);
   return (
@@ -53,7 +55,7 @@ export function AiIntakeDialog({ projects, projectId, aiReady, canApprove, trigg
     >
       <DialogTrigger
         render={
-          <Button variant={triggerVariant}>
+          <Button variant={triggerVariant} size={triggerSize} className={triggerClassName}>
             <Sparkles /> {triggerLabel}
           </Button>
         }
@@ -66,7 +68,7 @@ export function AiIntakeDialog({ projects, projectId, aiReady, canApprove, trigg
         {aiReady ? (
           <IntakeBody key={instance} projects={projects} projectId={projectId} canApprove={canApprove} onClose={() => setOpen(false)} />
         ) : (
-          <div className="rounded-lg border border-warning/40 bg-warning/5 p-4 text-sm">
+          <div className="rounded-2xl border border-warning/40 bg-warning/5 p-4 text-sm">
             <p className="font-medium">AI analiz hələ qurulmayıb</p>
             <p className="mt-1 text-muted-foreground">
               Serverdə <code className="font-mono text-xs">AI_PROVIDER</code> və müvafiq API açarı (<code className="font-mono text-xs">OPENAI_API_KEY</code> və ya{" "}
@@ -147,7 +149,7 @@ function IntakeBody({ projects, projectId, canApprove, onClose }: { projects: Pr
         </div>
       ) : null}
 
-      <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Mənbə növü">
+      <div className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1" role="tablist" aria-label="Mənbə növü">
         {MODES.map((m) => (
           <button
             key={m.key}
@@ -160,8 +162,8 @@ function IntakeBody({ projects, projectId, canApprove, onClose }: { projects: Pr
               setError(null);
             }}
             className={cn(
-              "inline-flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium transition-colors",
-              mode === m.key ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              "inline-flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-sm font-medium transition-colors",
+              mode === m.key ? "bg-ink text-ink-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
             <m.icon className="size-4" /> {m.label}
@@ -181,7 +183,7 @@ function IntakeBody({ projects, projectId, canApprove, onClose }: { projects: Pr
             maxLength={2000}
             disabled={pending}
             placeholder="10 kisə sement 9 manatdan, 30 manat fəhlə, taksi 15 man"
-            className="min-h-28 rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="min-h-28 rounded-2xl border border-input bg-transparent px-2.5 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         </div>
       ) : null}
@@ -231,7 +233,7 @@ function ImagePicker({ image, onChange, disabled }: { image: { blob: Blob; url: 
         }}
       />
       {image ? (
-        <div className="relative overflow-hidden rounded-lg border bg-muted/30">
+        <div className="relative overflow-hidden rounded-2xl border bg-muted/30">
           {/* eslint-disable-next-line @next/next/no-img-element -- local object URL preview */}
           <img src={image.url} alt="Seçilmiş qaimə" className="mx-auto max-h-80 object-contain" />
           <Button variant="secondary" size="sm" className="absolute top-2 right-2" onClick={() => inputRef.current?.click()} disabled={disabled}>
@@ -243,7 +245,7 @@ function ImagePicker({ image, onChange, disabled }: { image: { blob: Blob; url: 
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={disabled || preparing}
-          className="grid place-items-center gap-2 rounded-lg border border-dashed px-4 py-10 text-center text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+          className="grid place-items-center gap-2 rounded-2xl border border-dashed px-4 py-10 text-center text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
         >
           {preparing ? <Loader2 className="size-7 animate-spin" /> : <ImageUp className="size-7" />}
           <span className="font-medium text-foreground">Qaimənin şəklini çəkin və ya seçin</span>
@@ -316,7 +318,7 @@ function AudioCapture({
   const mmss = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
   return (
-    <div className="grid gap-3 rounded-lg border p-4">
+    <div className="grid gap-3 rounded-2xl border p-4">
       <div className="flex flex-wrap items-center gap-3">
         {recording ? (
           <Button variant="destructive" size="lg" onClick={() => void stop()}>
@@ -361,7 +363,7 @@ function IntakeResult({ result, canApprove, onAgain, onClose }: { result: Intake
   const anomalyCount = result.lines.filter((l) => l.anomalies.length > 0).length;
   return (
     <div className="grid gap-4">
-      <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border bg-success/5 p-3">
+      <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border bg-success/5 p-3">
         <div className="flex items-start gap-2">
           <CheckCircle2 className="mt-0.5 size-5 text-success" />
           <div>
@@ -378,12 +380,12 @@ function IntakeResult({ result, canApprove, onAgain, onClose }: { result: Intake
       </div>
 
       {result.sourceText ? (
-        <blockquote className="rounded-lg border-l-4 bg-muted/40 px-3 py-2 text-sm italic">“{result.sourceText}”</blockquote>
+        <blockquote className="rounded-2xl border-l-4 bg-muted/40 px-3 py-2 text-sm italic">“{result.sourceText}”</blockquote>
       ) : result.summary ? (
         <p className="text-sm text-muted-foreground">{result.summary}</p>
       ) : null}
 
-      <ul className="divide-y rounded-lg border">
+      <ul className="divide-y rounded-2xl border">
         {result.lines.map((l) => (
           <li key={l.id} className="grid gap-1 p-3 text-sm">
             <div className="flex items-start justify-between gap-3">

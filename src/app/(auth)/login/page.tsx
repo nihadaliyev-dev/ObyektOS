@@ -9,8 +9,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <div>
-      <h2 className="text-2xl font-semibold tracking-tight">Xoş gəlmisiniz</h2>
-      <p className="mt-1 mb-8 text-sm text-muted-foreground">Hesabınıza daxil olun və obyektlərinizə nəzarət edin.</p>
+      <h2 className="text-[2rem] leading-tight font-semibold tracking-[-0.035em]">Xoş gəlmisiniz</h2>
+      <p className="mt-2 mb-8 text-[0.95rem] text-muted-foreground">Hesabınıza daxil olun və obyektlərinizə nəzarət edin.</p>
       <LoginForm next={nextPath} />
     </div>
   );

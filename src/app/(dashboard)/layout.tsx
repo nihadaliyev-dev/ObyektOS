@@ -1,7 +1,6 @@
-import { LogOut } from "lucide-react";
-import { logoutAction } from "@/actions/auth";
-import { MobileNav, SidebarNav, type NavItem } from "@/components/dashboard/sidebar-nav";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { BrandLockup } from "@/components/dashboard/brand";
+import { ApprovalsBell, MobileBrand, MobileTabBar, RouteProgress, ThemeToggle, TopNav, UserMenu, type NavItem } from "@/components/dashboard/sidebar-nav";
 import { requireUserOrRedirect } from "@/lib/auth";
 import { can, ROLE_LABELS_AZ } from "@/lib/auth/permissions";
 import { countPendingExpenses } from "@/lib/dal/expenses";
@@ -11,40 +10,44 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const counts = can(ctx.role, "expense:approve") ? await countPendingExpenses() : null;
 
   const items: NavItem[] = [
-    { href: "/dashboard", label: "İdarə paneli", icon: "dashboard" as const },
+    { href: "/dashboard", label: "İcmal", icon: "dashboard" },
     ...(counts ? [{ href: "/approvals", label: "Təsdiqlər", icon: "approvals" as const, badge: counts.pending }] : []),
-    { href: "/projects", label: "Obyektlər", icon: "projects" as const },
-    ...(can(ctx.role, "finance:view") ? [{ href: "/catalog", label: "Qiymət kataloqu", icon: "catalog" as const }] : []),
-    { href: "/workers", label: "Ustalar", icon: "workers" as const },
-    ...(can(ctx.role, "settings:manage") ? [{ href: "/settings", label: "Tənzimləmələr", icon: "settings" as const }] : []),
+    { href: "/projects", label: "Obyektlər", icon: "projects" },
+    { href: "/workers", label: "Ustalar", icon: "workers" },
+    ...(can(ctx.role, "finance:view") ? [{ href: "/catalog", label: "Kataloq", icon: "catalog" as const, secondary: true }] : []),
+    ...(can(ctx.role, "settings:manage") ? [{ href: "/settings", label: "Tənzimləmələr", short: "Ayarlar", icon: "settings" as const, secondary: true }] : []),
   ];
+  const secondary = items.filter((i) => i.secondary);
 
   return (
-    <div className="flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col justify-between bg-sidebar md:flex">
-        <SidebarNav items={items} organizationName={ctx.organizationName} />
-        <div className="border-t border-sidebar-border p-3">
-          <p className="truncate text-sm font-medium text-white">{ctx.fullName}</p>
-          <p className="text-xs text-sidebar-foreground/70">{ROLE_LABELS_AZ[ctx.role]}</p>
-          <form action={logoutAction} className="mt-2">
-            <Button type="submit" variant="ghost" size="sm" className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-white">
-              <LogOut /> Çıxış
-            </Button>
-          </form>
-        </div>
-      </aside>
-      <div className="min-w-0 flex-1">
-        <header className="flex items-center justify-between border-b bg-card px-4 py-3 md:hidden">
-          <span className="text-sm font-semibold">ObyektOS</span>
-          <form action={logoutAction}>
-            <Button type="submit" variant="ghost" size="sm">
-              <LogOut /> Çıxış
-            </Button>
-          </form>
+    <div className="min-h-dvh lg:p-3">
+      <RouteProgress />
+      <div className="flex min-h-dvh flex-col bg-background lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-[2rem]">
+        <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-xl lg:static lg:rounded-t-[2rem] lg:bg-transparent lg:backdrop-blur-none">
+          <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8 lg:py-5">
+            <div className="xl:hidden">
+              <MobileBrand organizationName={ctx.organizationName} />
+            </div>
+            <Link href="/dashboard" className="hidden rounded-full bg-card py-1 pr-5 pl-1 shadow-card xl:flex">
+              <BrandLockup subtitle={ctx.organizationName} />
+            </Link>
+            <TopNav items={items} />
+            <div className="flex items-center gap-2">
+              <ThemeToggle className="hidden sm:grid" />
+              {counts ? <ApprovalsBell count={counts.pending} /> : null}
+              <UserMenu
+                fullName={ctx.fullName}
+                email={ctx.email}
+                roleLabel={ROLE_LABELS_AZ[ctx.role]}
+                organizationName={ctx.organizationName}
+                extraItems={secondary}
+              />
+            </div>
+          </div>
         </header>
-        <MobileNav items={items} />
-        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-2 pb-32 sm:px-6 lg:px-8 xl:pb-10">{children}</main>
       </div>
+      <MobileTabBar items={items} />
     </div>
   );
 }

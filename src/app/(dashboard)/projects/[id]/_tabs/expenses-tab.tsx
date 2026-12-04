@@ -65,7 +65,7 @@ export async function ExpensesTab({ ctx, project, searchParams }: TabProps & { s
             href={href({ anomalies: !anomalies })}
             aria-pressed={anomalies}
             className={cn(
-              "rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
+              "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
               anomalies ? "border-danger/40 bg-danger/10 text-red-700 dark:text-red-300" : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -93,15 +93,15 @@ export async function ExpensesTab({ ctx, project, searchParams }: TabProps & { s
 
 function Segmented({ items, label }: { items: { label: string; href: string; active: boolean }[]; label: string }) {
   return (
-    <nav className="flex gap-1 rounded-lg bg-muted p-1" aria-label={label}>
+    <nav className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-full bg-card p-1 shadow-card" aria-label={label}>
       {items.map((i) => (
         <Link
           key={i.href}
           href={i.href}
           aria-current={i.active ? "true" : undefined}
           className={cn(
-            "rounded-md px-2.5 py-1 text-sm font-medium transition-colors",
-            i.active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            "rounded-full px-3.5 py-1 text-sm font-medium whitespace-nowrap transition-colors",
+            i.active ? "bg-ink text-ink-foreground" : "text-muted-foreground hover:text-foreground",
           )}
         >
           {i.label}

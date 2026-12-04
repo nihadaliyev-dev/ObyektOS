@@ -13,8 +13,8 @@ export default async function OnboardingPage() {
 
   return (
     <div>
-      <p className="text-xs font-medium uppercase tracking-wider text-primary">Addım 2 / 2</p>
-      <h2 className="mt-1 text-2xl font-semibold tracking-tight">{org.name}</h2>
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Addım 2 / 2</p>
+      <h2 className="mt-2 text-[2rem] leading-tight font-semibold tracking-[-0.035em]">{org.name}</h2>
       <p className="mt-1 mb-8 text-sm text-muted-foreground">Şirkət rekvizitlərini əlavə edin.</p>
       <OnboardingForm defaults={{ voen: org.voen, phone: org.phone, address: org.address, bankDetails: org.bankDetails }} />
     </div>

@@ -80,7 +80,7 @@ function InspectorBody({ expense, canApprove, canEdit, onClose }: Props & { expe
 
         <div className="space-y-5 p-4">
           {expense.anomalyReasons.length > 0 ? (
-            <section className={`rounded-lg border p-3 ${expense.anomalySeverity === "CRITICAL" ? "border-danger/40 bg-danger/5" : "border-warning/40 bg-warning/5"}`}>
+            <section className={`rounded-2xl border p-3 ${expense.anomalySeverity === "CRITICAL" ? "border-danger/40 bg-danger/5" : "border-warning/40 bg-warning/5"}`}>
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold">🚨 Anomaliya</p>
                 <AnomalyPills reasons={expense.anomalyReasons} />
@@ -159,19 +159,19 @@ function ReceiptPane({ expense }: { expense: ExpenseDTO }) {
               </a>
             </div>
           </div>
-          <div className="max-h-[60dvh] overflow-auto rounded-lg border bg-card">
+          <div className="max-h-[60dvh] overflow-auto rounded-2xl border bg-card">
             {/* eslint-disable-next-line @next/next/no-img-element -- receipts come from arbitrary storage hosts */}
             <img src={expense.receiptImageUrl} alt="Qaimə" className="origin-top-left transition-transform" style={{ width: `${zoom * 100}%`, maxWidth: "none" }} />
           </div>
         </>
       ) : (
-        <div className="grid place-items-center gap-2 rounded-lg border border-dashed bg-card px-4 py-10 text-center text-sm text-muted-foreground">
+        <div className="grid place-items-center gap-2 rounded-2xl border border-dashed bg-card px-4 py-10 text-center text-sm text-muted-foreground">
           <ImageOff className="size-6" />
           Qaimə şəkli yoxdur
         </div>
       )}
       {expense.rawTranscript ? (
-        <div className="rounded-lg border bg-card p-3">
+        <div className="rounded-2xl border bg-card p-3">
           <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
             <FileAudio className="size-3.5" />{" "}
             {expense.source === "TELEGRAM_VOICE" ? "Səsli mesajın mətni" : expense.receiptImageUrl ? "Qaimənin AI xülasəsi" : "Səsli mesaj / mətn"}
@@ -219,7 +219,7 @@ function EditForm({ expense }: { expense: ExpenseDTO }) {
   }, [state]);
   const fe = state && !state.ok ? state.fieldErrors : undefined;
   return (
-    <details className="rounded-lg border">
+    <details className="rounded-2xl border">
       <summary className="cursor-pointer select-none px-3 py-2 text-sm font-medium">Rəqəmləri düzəlt</summary>
       <form action={formAction} className="grid gap-3 border-t p-3" noValidate>
         <input type="hidden" name="id" value={expense.id} />
@@ -277,7 +277,7 @@ function DecisionControls({ expense, onDone }: { expense: ExpenseDTO; onDone: ()
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Məs. qiymət bazar qiymətindən bahadır, qaimə təkrardır…"
-            className="min-h-16 rounded-lg border border-input bg-transparent px-2.5 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="min-h-16 rounded-2xl border border-input bg-transparent px-2.5 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setRejecting(false)} disabled={busy}>

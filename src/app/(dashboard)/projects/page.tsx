@@ -63,14 +63,14 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav className="flex gap-1 rounded-lg bg-muted p-1" aria-label="Status filtri">
+        <nav className="no-scrollbar flex max-w-full gap-1 overflow-x-auto rounded-full bg-card p-1 shadow-card" aria-label="Status filtri">
           {FILTERS.map((f) => (
             <Link
               key={f.key}
               href={hrefFor(f.key)}
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
-                f.key === filter.key ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+                "rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
+                f.key === filter.key ? "bg-ink text-ink-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {f.label}
@@ -79,8 +79,8 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Sea
         </nav>
         <form className="relative w-full sm:w-72" action="/projects">
           <input type="hidden" name="status" value={filter.key} />
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input name="q" defaultValue={search} placeholder="Ad, kod, müştəri və ya ünvan" className="h-9 pl-8" aria-label="Axtar" />
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input name="q" defaultValue={search} placeholder="Ad, kod, müştəri və ya ünvan" className="h-10 rounded-full pl-10 shadow-card" aria-label="Axtar" />
         </form>
       </div>
 
@@ -175,7 +175,7 @@ async function BasicList({ status, search }: { status: ProjectStatus[]; search?:
       {projects.map((p) => {
         const progress = projectProgressPct(p.stages);
         return (
-          <Link key={p.id} href={`/projects/${p.id}`} className="flex flex-col rounded-xl border bg-card p-4 transition-colors hover:border-primary/40">
+          <Link key={p.id} href={`/projects/${p.id}`} className="surface flex flex-col p-5 transition-transform duration-200 hover:-translate-y-0.5">
             <div className="flex items-start justify-between gap-2">
               <span className="text-xs text-muted-foreground">{p.code}</span>
               <ProjectStatusPill status={p.status} />

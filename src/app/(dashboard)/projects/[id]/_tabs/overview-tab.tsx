@@ -1,6 +1,6 @@
 import { AlertTriangle } from "lucide-react";
 import Link from "next/link";
-import { CategoryDonut } from "@/components/dashboard/charts";
+import { CategoryDonut } from "@/components/dashboard/charts-lazy";
 import { StageProgressList } from "@/components/projects/stage-progress";
 import { EmptyState, Money, Panel } from "@/components/shared/primitives";
 import { can } from "@/lib/auth/permissions";
@@ -24,7 +24,7 @@ export async function OverviewTab({ ctx, project, financials }: TabProps & { fin
   return (
     <div className="space-y-4">
       {anomalies.length > 0 ? (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/25 bg-danger/5 px-4 py-3">
           <p className="flex items-center gap-2 text-sm">
             <AlertTriangle className="size-4 text-danger" />
             <span>
@@ -101,7 +101,7 @@ export async function OverviewTab({ ctx, project, financials }: TabProps & { fin
 
 function SummaryCard({ label, value, signed, hint }: { label: string; value: string; signed?: boolean; hint?: string }) {
   return (
-    <div className="rounded-xl border bg-card px-3 py-2.5" title={hint}>
+    <div className="surface rounded-2xl px-4 py-3" title={hint}>
       <p className="text-xs text-muted-foreground">{label}</p>
       <p className="mt-0.5 text-sm font-semibold">
         <Money value={value} signed={signed} />
