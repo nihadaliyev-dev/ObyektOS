@@ -88,7 +88,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Sear
                 {canManage ? <th aria-label="Əməliyyatlar" /> : null}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="stagger">
               {items.map((i) => {
                 const margin = sub(i.defaultClientPrice, i.defaultCostPrice);
                 return (

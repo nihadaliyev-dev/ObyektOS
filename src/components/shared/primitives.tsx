@@ -38,7 +38,7 @@ export function Bar({ value, tone, className, warnAt }: { value: number; tone?: 
   const color = { neutral: "bg-muted-foreground", success: "bg-success", warning: "bg-warning", danger: "bg-danger", info: "bg-primary" }[tone ?? auto];
   return (
     <div className={cn("h-2 w-full overflow-hidden rounded-full bg-muted", className)} role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
-      <div className={cn("h-full rounded-full transition-[width] duration-700 ease-out", color)} style={{ width: `${clamped}%` }} />
+      <div className={cn("bar-grow h-full rounded-full transition-[width] duration-700 ease-out", color)} style={{ width: `${clamped}%` }} />
     </div>
   );
 }
@@ -136,7 +136,7 @@ export function StatTile({
 }) {
   const toneClass =
     tone === "brand"
-      ? "hatch bg-primary text-primary-foreground shadow-[0_18px_40px_-18px_var(--primary)]"
+      ? "hatch hatch-drift bg-primary text-primary-foreground shadow-[0_18px_40px_-18px_var(--primary)]"
       : tone === "ink"
         ? "bg-ink text-ink-foreground"
         : "surface";

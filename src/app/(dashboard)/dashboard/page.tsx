@@ -5,6 +5,7 @@ import { CategoryDonut, CashflowChart, PlanFactChart } from "@/components/dashbo
 import { AiIntakeDialog } from "@/components/expenses/ai-intake-dialog";
 import { ExpenseTable, TriageList } from "@/components/expenses/expense-list";
 import { HealthPill } from "@/components/projects/project-badges";
+import { CountUp } from "@/components/shared/count-up";
 import { Bar, EmptyState, Money, PageHeader, Panel, Pct, StatTile } from "@/components/shared/primitives";
 import { buttonVariants } from "@/components/ui/button";
 import { aiStatus } from "@/lib/ai/config";
@@ -64,7 +65,7 @@ async function ExecutiveDashboard({ ctx }: { ctx: AuthContext }) {
         description="Obyektlərinizin pulu, işi və riskləri — bir baxışda."
         actions={
           projects.length > 0 ? (
-            <AiIntakeDialog projects={pickerProjects} aiReady={aiStatus().configured} canApprove={canApprove} triggerLabel="Qaimə / səs yüklə" triggerVariant="brand" triggerSize="lg" />
+            <AiIntakeDialog projects={pickerProjects} aiReady={aiStatus().configured} canApprove={canApprove} triggerLabel="Qaimə / səs yüklə" triggerVariant="brand" triggerSize="lg" triggerClassName="shine" />
           ) : (
             <Link href="/projects" className={buttonVariants({ variant: "brand", size: "lg" })}>
               <Plus /> İlk obyekti yarat
@@ -73,7 +74,7 @@ async function ExecutiveDashboard({ ctx }: { ctx: AuthContext }) {
         }
       />
 
-      <div className="grid gap-4 xl:grid-cols-12">
+      <div className="stagger grid gap-4 xl:grid-cols-12">
         {/* Portfolio */}
         <section className="surface flex flex-col p-5 xl:col-span-4">
           <div className="flex items-center justify-between">
@@ -81,7 +82,7 @@ async function ExecutiveDashboard({ ctx }: { ctx: AuthContext }) {
             <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">{projects.length} aktiv obyekt</span>
           </div>
           <p className="tabular mt-3 text-[2.5rem] leading-none font-semibold tracking-[-0.04em]">
-            <Money value={totals.contractValue} />
+            <CountUp value={totals.contractValue} durationMs={1400} />
           </p>
           <p className="mt-2.5 text-xs text-muted-foreground">
             Gözlənilən mənfəət <Money value={totals.liveEstimatedProfit} signed className="font-semibold" /> · marja <Pct value={totals.liveMarginPct} />
@@ -99,7 +100,7 @@ async function ExecutiveDashboard({ ctx }: { ctx: AuthContext }) {
               <p className="px-1 text-xs font-medium text-muted-foreground">Ən böyük obyektlər</p>
               <div className="mt-2 grid gap-2 sm:grid-cols-3 xl:grid-cols-1 2xl:grid-cols-3">
                 {topProjects.map((p) => (
-                  <Link key={p.id} href={`/projects/${p.id}`} className="group min-w-0 rounded-xl bg-card p-3 shadow-card transition-transform hover:-translate-y-0.5">
+                  <Link key={p.id} href={`/projects/${p.id}`} className="lift group min-w-0 rounded-xl bg-card p-3 shadow-card">
                     <p className="truncate text-xs text-muted-foreground">{p.code}</p>
                     <p className="truncate text-sm font-semibold">{p.name}</p>
                     <p className="mt-1.5 text-sm">
@@ -117,19 +118,19 @@ async function ExecutiveDashboard({ ctx }: { ctx: AuthContext }) {
         </section>
 
         {/* KPI tiles */}
-        <div className="grid grid-cols-2 gap-4 xl:col-span-4">
+        <div className="stagger grid grid-cols-2 gap-4 xl:col-span-4">
           <StatTile
             tone="brand"
             label="Faktiki xərc"
             icon={<Wallet />}
-            value={<Money value={totals.actualApprovedCost} />}
+            value={<CountUp value={totals.actualApprovedCost} />}
             sub={<>planın {formatPct(totals.budgetUsedPct)}-i</>}
           />
           <StatTile
             label="Gözlənilən mənfəət"
             icon={<TrendingUp />}
             danger={liveProfitNegative}
-            value={<Money value={totals.liveEstimatedProfit} />}
+            value={<CountUp value={totals.liveEstimatedProfit} />}
             sub={
               <>
                 marja <Pct value={totals.liveMarginPct} /> · plan <Pct value={totals.projectedMarginPct} />
@@ -139,7 +140,7 @@ async function ExecutiveDashboard({ ctx }: { ctx: AuthContext }) {
           <StatTile
             label="Müştəri borcu"
             icon={<HandCoins />}
-            value={<Money value={totals.clientReceivable} />}
+            value={<CountUp value={totals.clientReceivable} />}
             sub={
               <>
                 ödənilib <Money value={totals.clientPaidTotal} />
@@ -150,8 +151,20 @@ async function ExecutiveDashboard({ ctx }: { ctx: AuthContext }) {
             tone={counts.anomalies > 0 ? "ink" : "default"}
             label="Təsdiq gözləyir"
             icon={<ReceiptText />}
-            value={counts.pending}
-            sub={counts.anomalies > 0 ? <span className="font-semibold text-primary">{counts.anomalies} şübhəli xərc</span> : "Anomaliya yoxdur"}
+            value={<CountUp value={counts.pending} format="int" durationMs={700} />}
+            sub={
+              counts.anomalies > 0 ? (
+                <span className="inline-flex items-center gap-1.5 font-semibold text-primary">
+                  <span className="relative flex size-2">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-70" />
+                    <span className="relative size-2 rounded-full bg-primary" />
+                  </span>
+                  {counts.anomalies} şübhəli xərc
+                </span>
+              ) : (
+                "Anomaliya yoxdur"
+              )
+            }
             footer={
               canApprove && counts.pending > 0 ? (
                 <Link href="/approvals" className="inline-flex items-center gap-1 text-xs font-semibold underline-offset-4 hover:underline">
@@ -176,7 +189,7 @@ async function ExecutiveDashboard({ ctx }: { ctx: AuthContext }) {
             </div>
             <div className="mt-4 h-3 overflow-hidden rounded-full bg-muted">
               <div
-                className={cn("hatch h-full rounded-full transition-[width] duration-700", budgetUsed > 100 ? "bg-danger" : budgetUsed >= 85 ? "bg-warning" : "bg-primary")}
+                className={cn("hatch hatch-drift bar-grow h-full rounded-full transition-[width] duration-700", budgetUsed > 100 ? "bg-danger" : budgetUsed >= 85 ? "bg-warning" : "bg-primary")}
                 style={{ width: `${Math.min(100, Math.max(0, budgetUsed))}%` }}
               />
             </div>
@@ -246,7 +259,7 @@ async function ExecutiveDashboard({ ctx }: { ctx: AuthContext }) {
           {projects.length === 0 ? (
             <EmptyState title="Aktiv obyekt yoxdur" />
           ) : (
-            <ul className="grid gap-1">
+            <ul className="stagger grid gap-1">
               {projects.map((p) => (
                 <li key={p.id}>
                   <Link
@@ -295,7 +308,7 @@ async function ForemanDashboard({ ctx }: { ctx: AuthContext }) {
           triggerLabel="Qaimə şəkli / səs göndər"
           triggerVariant="brand"
           triggerSize="lg"
-          triggerClassName="h-14 w-full text-base sm:w-auto"
+          triggerClassName="shine h-14 w-full text-base sm:w-auto"
         />
       ) : null}
       {projects.length === 0 ? (
@@ -303,12 +316,12 @@ async function ForemanDashboard({ ctx }: { ctx: AuthContext }) {
           <EmptyState title="Sizə təyin edilmiş aktiv obyekt yoxdur" description="Rəhbərinizdən obyektə təyin olunmağı xahiş edin." />
         </Panel>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {projects.map((p, i) => {
             const progress = projectProgressPct(p.stages);
             const highlight = i === 0;
             return (
-              <section key={p.id} className={cn("flex flex-col rounded-3xl p-5", highlight ? "hatch bg-primary text-primary-foreground shadow-[0_18px_40px_-18px_var(--primary)]" : "surface")}>
+              <section key={p.id} className={cn("flex flex-col rounded-3xl p-5", highlight ? "hatch hatch-drift bg-primary text-primary-foreground shadow-[0_18px_40px_-18px_var(--primary)]" : "surface lift")}>
                 <p className={cn("text-xs", highlight ? "opacity-80" : "text-muted-foreground")}>{p.code}</p>
                 <h2 className="mt-0.5 text-lg font-semibold tracking-tight">{p.name}</h2>
                 <p className={cn("truncate text-sm", highlight ? "opacity-80" : "text-muted-foreground")}>{p.address}</p>
@@ -317,7 +330,7 @@ async function ForemanDashboard({ ctx }: { ctx: AuthContext }) {
                   <span className={cn("text-xs", highlight ? "opacity-80" : "text-muted-foreground")}>irəliləyiş</span>
                 </div>
                 <div className={cn("mt-2 h-2 overflow-hidden rounded-full", highlight ? "bg-white/25" : "bg-muted")}>
-                  <div className={cn("h-full rounded-full", highlight ? "bg-white" : "bg-primary")} style={{ width: `${Math.min(100, progress)}%` }} />
+                  <div className={cn("bar-grow h-full rounded-full", highlight ? "bg-white" : "bg-primary")} style={{ width: `${Math.min(100, progress)}%` }} />
                 </div>
                 <div className="mt-5 grid grid-cols-2 gap-2">
                   <Link href={`/projects/${p.id}`} className={buttonVariants({ variant: highlight ? "secondary" : "default", className: "w-full" })}>

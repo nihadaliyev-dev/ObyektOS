@@ -13,7 +13,7 @@ export function RegisterForm() {
   const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
 
   return (
-    <form action={formAction} className="grid gap-4" noValidate>
+    <form action={formAction} className="stagger grid gap-4" noValidate>
       <FormError message={state && !state.ok && !fieldErrors ? state.error : null} />
       <FormField name="companyName" label="Şirkətin adı" placeholder="Məs. Bakı Təmir & Dizayn MMC" required errors={fieldErrors?.companyName} />
       <FormField name="fullName" label="Ad və soyad" autoComplete="name" required errors={fieldErrors?.fullName} />
@@ -27,7 +27,7 @@ export function RegisterForm() {
         errors={fieldErrors?.password}
       />
       <PasswordField name="passwordConfirm" label="Şifrəni təkrarlayın" autoComplete="new-password" required errors={fieldErrors?.passwordConfirm} />
-      <Button type="submit" size="lg" className="mt-1 h-12 w-full text-[0.95rem]" disabled={pending}>
+      <Button type="submit" size="lg" className="shine mt-1 h-12 w-full text-[0.95rem]" disabled={pending}>
         {pending ? (
           <>
             <Loader2 className="animate-spin" /> Hesab yaradılır...

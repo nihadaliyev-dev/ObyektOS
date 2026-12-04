@@ -182,7 +182,72 @@
   }
   /* Diagonal hatch used for "plan" marks and highlight tiles (texture = secondary encoding). */
   .hatch {
-    background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.18) 0 2px, transparent 2px 7px);
+    background-image: linear-gradient(
+      135deg,
+      rgb(255 255 255 / 0.18) 0 12%,
+      transparent 12% 50%,
+      rgb(255 255 255 / 0.18) 50% 62%,
+      transparent 62%
+    );
+    background-size: 14px 14px;
+  }
+  /* Stripes drift slowly — used on the one highlighted tile per view. */
+  .hatch-drift {
+    animation: hatch-drift 2.4s linear infinite;
+  }
+  /* Children rise in one after another. */
+  .stagger > * {
+    animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .stagger > :nth-child(1) { animation-delay: 0ms; }
+  .stagger > :nth-child(2) { animation-delay: 60ms; }
+  .stagger > :nth-child(3) { animation-delay: 120ms; }
+  .stagger > :nth-child(4) { animation-delay: 180ms; }
+  .stagger > :nth-child(5) { animation-delay: 240ms; }
+  .stagger > :nth-child(6) { animation-delay: 300ms; }
+  .stagger > :nth-child(7) { animation-delay: 360ms; }
+  .stagger > :nth-child(8) { animation-delay: 420ms; }
+  .stagger > :nth-child(n + 9) { animation-delay: 480ms; }
+  /* Progress fills grow from the left on first paint. */
+  .bar-grow {
+    transform-origin: left center;
+    animation: bar-grow 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+  }
+  /* Cards that are links lift on hover. */
+  .lift {
+    transition:
+      translate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 0.25s ease;
+  }
+  .lift:hover {
+    translate: 0 -3px;
+    box-shadow: var(--shadow-pop);
+  }
+  /* A light sweep across primary call-to-action buttons on hover. */
+  .shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    translate: -120% 0;
+    background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / 0.35) 50%, transparent 80%);
+    pointer-events: none;
+  }
+  .shine:hover::after {
+    transition: translate 0.7s ease;
+    translate: 120% 0;
+  }
+  .float-a {
+    animation: float 6s ease-in-out infinite;
+  }
+  .float-b {
+    animation: float 7.5s ease-in-out 1.2s infinite;
+  }
+  .float-c {
+    animation: float 9s ease-in-out 0.6s infinite;
   }
   .page-enter {
     animation: page-enter 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -218,6 +283,38 @@
     transform: none;
   }
 }
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes hatch-drift {
+  to {
+    background-position: 14px 0;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -10px;
+  }
+}
 @keyframes shimmer {
   to {
     transform: translateX(100%);
@@ -240,7 +337,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .page-enter,
-  .shimmer::after {
+  .shimmer::after,
+  .stagger > *,
+  .bar-grow,
+  .hatch-drift,
+  .float-a,
+  .float-b,
+  .float-c {
     animation: none;
+  }
+  .lift:hover {
+    translate: none;
   }
 }

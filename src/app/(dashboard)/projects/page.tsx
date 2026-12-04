@@ -113,7 +113,7 @@ async function FinanceTable({ status, search }: { status: ProjectStatus[]; searc
             <th>Vəziyyət</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="stagger">
           {projects.map((p) => (
             <tr key={p.id} className="relative transition-colors hover:bg-muted/50">
               <td className="max-w-72">
@@ -171,11 +171,11 @@ async function BasicList({ status, search }: { status: ProjectStatus[]; search?:
     );
   }
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="stagger grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {projects.map((p) => {
         const progress = projectProgressPct(p.stages);
         return (
-          <Link key={p.id} href={`/projects/${p.id}`} className="surface flex flex-col p-5 transition-transform duration-200 hover:-translate-y-0.5">
+          <Link key={p.id} href={`/projects/${p.id}`} className="surface lift flex flex-col p-5">
             <div className="flex items-start justify-between gap-2">
               <span className="text-xs text-muted-foreground">{p.code}</span>
               <ProjectStatusPill status={p.status} />

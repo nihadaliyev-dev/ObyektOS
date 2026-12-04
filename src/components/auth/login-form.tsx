@@ -13,7 +13,7 @@ export function LoginForm({ next }: { next?: string }) {
   const fieldErrors = state && !state.ok ? state.fieldErrors : undefined;
 
   return (
-    <div className="grid gap-5">
+    <div className="stagger grid gap-5">
       <form action={formAction} className="grid gap-4" noValidate>
         {next ? <input type="hidden" name="next" value={next} /> : null}
         <FormError message={state && !state.ok && !fieldErrors ? state.error : null} />
@@ -31,7 +31,7 @@ export function LoginForm({ next }: { next?: string }) {
           className="[&_input]:h-12"
         />
         <PasswordField name="password" label="Şifrə" autoComplete="current-password" required errors={fieldErrors?.password} />
-        <Button type="submit" size="lg" className="mt-1 h-12 w-full text-[0.95rem]" disabled={pending}>
+        <Button type="submit" size="lg" className="shine mt-1 h-12 w-full text-[0.95rem]" disabled={pending}>
           {pending ? (
             <>
               <Loader2 className="animate-spin" /> Daxil olunur...

@@ -15,7 +15,7 @@ import {
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Suspense, useEffect, useState, useTransition } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { logoutAction } from "@/actions/auth";
 import { BrandMark } from "@/components/dashboard/brand";
 import {
@@ -81,24 +81,49 @@ function initials(name: string) {
 
 export function TopNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement | null>(null);
+  const [pill, setPill] = useState<{ left: number; width: number } | null>(null);
+  const activeHref = items.find((i) => isActive(pathname, i.href))?.href ?? null;
+
+  // A single ink pill slides under the active item instead of each link painting its own.
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const measure = () => {
+      const el = activeHref ? nav.querySelector<HTMLElement>(`[data-href="${activeHref}"]`) : null;
+      setPill(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [activeHref]);
+
   return (
-    <nav aria-label="Əsas menyu" className="hidden items-center gap-0.5 rounded-full bg-card p-1 shadow-card xl:flex">
+    <nav ref={navRef} aria-label="Əsas menyu" className="relative hidden items-center gap-0.5 rounded-full bg-card p-1 shadow-card xl:flex">
+      <span
+        aria-hidden
+        className={cn("absolute top-1 bottom-1 rounded-full bg-ink transition-[left,width,opacity] duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)]", pill ? "opacity-100" : "opacity-0")}
+        style={pill ? { left: pill.left, width: pill.width } : undefined}
+      />
       {items.map((item) => {
-        const active = isActive(pathname, item.href);
+        const active = item.href === activeHref;
         return (
           <Link
             key={item.href}
             href={item.href}
+            data-href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150",
-              active ? "bg-ink text-ink-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              "relative z-10 flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300",
+              active ? "text-ink-foreground" : "text-muted-foreground hover:text-foreground",
+              active && !pill && "bg-ink",
             )}
           >
             {item.label}
             <LinkPending />
             {item.badge ? (
-              <span className={cn("tabular grid h-4.5 min-w-4.5 place-items-center rounded-full px-1 text-[10px] font-bold", active ? "bg-primary text-white" : "bg-primary text-white")}>
+              <span className="tabular grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
                 {item.badge > 99 ? "99+" : item.badge}
               </span>
             ) : null}
@@ -128,8 +153,8 @@ export function MobileTabBar({ items }: { items: NavItem[] }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-[1.25rem] px-1 py-2 text-[10.5px] font-medium transition-colors",
-              active ? "bg-primary text-white" : "opacity-65 hover:opacity-100",
+              "relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-[1.25rem] px-1 py-2 text-[10.5px] font-medium transition-all duration-300 active:scale-95",
+              active ? "bg-primary text-white shadow-[0_8px_20px_-8px_var(--primary)]" : "opacity-65 hover:opacity-100",
             )}
           >
             <span className="relative">
@@ -176,7 +201,12 @@ export function ApprovalsBell({ count }: { count: number }) {
       className="relative grid size-10 place-items-center rounded-full bg-card text-foreground shadow-card transition-colors hover:bg-muted"
     >
       <Bell className="size-[1.1rem]" />
-      {count > 0 ? <span className="absolute top-2 right-2.5 size-2.5 rounded-full bg-primary ring-2 ring-card" /> : null}
+      {count > 0 ? (
+        <span className="absolute top-2 right-2.5 grid size-2.5 place-items-center">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60 [animation-duration:2s]" />
+          <span className="relative size-2.5 rounded-full bg-primary ring-2 ring-card" />
+        </span>
+      ) : null}
     </Link>
   );
 }

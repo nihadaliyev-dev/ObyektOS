@@ -62,7 +62,7 @@ export default async function WorkersPage() {
                 {canManage ? <th aria-label="Əməliyyatlar" /> : null}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="stagger">
               {workers.map((w) => {
                 const b = balances.get(w.id);
                 return (

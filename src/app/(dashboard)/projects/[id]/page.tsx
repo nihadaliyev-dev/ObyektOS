@@ -103,7 +103,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pa
           </div>
           <div className="flex flex-wrap gap-2">
             {can(ctx.role, "expense:create") ? (
-              <Link href={`/projects/${project.id}?tab=expenses&new=1`} className={buttonVariants({ variant: "brand" })}>
+              <Link href={`/projects/${project.id}?tab=expenses&new=1`} className={buttonVariants({ variant: "brand", className: "shine" })}>
                 <Plus /> Xərc əlavə et
               </Link>
             ) : null}
@@ -148,12 +148,12 @@ export default async function ProjectPage({ params, searchParams }: { params: Pa
           </div>
         </div>
 
-        <div className={cn("mt-6 grid gap-3", money ? "grid-cols-2 lg:grid-cols-5" : "grid-cols-1")}>
-          <div className="hatch rounded-2xl bg-primary p-3.5 text-primary-foreground">
+        <div className={cn("stagger mt-6 grid gap-3", money ? "grid-cols-2 lg:grid-cols-5" : "grid-cols-1")}>
+          <div className="hatch hatch-drift rounded-2xl bg-primary p-3.5 text-primary-foreground">
             <p className="text-xs opacity-85">İrəliləyiş</p>
             <p className="tabular mt-1 text-2xl leading-none font-semibold tracking-tight">{progressPct}%</p>
             <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/25">
-              <div className="h-full rounded-full bg-white transition-[width] duration-700" style={{ width: `${Math.min(100, progressPct)}%` }} />
+              <div className="bar-grow h-full rounded-full bg-white transition-[width] duration-700" style={{ width: `${Math.min(100, progressPct)}%` }} />
             </div>
           </div>
           {money ? (
@@ -204,12 +204,14 @@ export default async function ProjectPage({ params, searchParams }: { params: Pa
         ))}
       </nav>
 
-      {tab === "overview" ? <OverviewTab ctx={ctx} project={project} financials={money?.financials ?? null} /> : null}
-      {tab === "estimate" ? <EstimateTab ctx={ctx} project={project} /> : null}
-      {tab === "expenses" ? <ExpensesTab ctx={ctx} project={project} searchParams={sp} /> : null}
-      {tab === "workers" ? <WorkersTab ctx={ctx} project={project} /> : null}
-      {tab === "payments" ? <PaymentsTab ctx={ctx} project={project} financials={money?.financials ?? null} /> : null}
-      {tab === "reports" ? <ReportsTab ctx={ctx} project={project} /> : null}
+      <div key={tab} className="page-enter">
+        {tab === "overview" ? <OverviewTab ctx={ctx} project={project} financials={money?.financials ?? null} /> : null}
+        {tab === "estimate" ? <EstimateTab ctx={ctx} project={project} /> : null}
+        {tab === "expenses" ? <ExpensesTab ctx={ctx} project={project} searchParams={sp} /> : null}
+        {tab === "workers" ? <WorkersTab ctx={ctx} project={project} /> : null}
+        {tab === "payments" ? <PaymentsTab ctx={ctx} project={project} financials={money?.financials ?? null} /> : null}
+        {tab === "reports" ? <ReportsTab ctx={ctx} project={project} /> : null}
+      </div>
     </div>
   );
 }

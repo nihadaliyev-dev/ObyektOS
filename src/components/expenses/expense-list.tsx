@@ -45,7 +45,7 @@ export function ExpenseTable({ expenses, canApprove, currentUserId, showProject 
             <th aria-label="Aç" />
           </tr>
         </thead>
-        <tbody>
+        <tbody className="stagger">
           {expenses.map((e) => (
             <tr
               key={e.id}
